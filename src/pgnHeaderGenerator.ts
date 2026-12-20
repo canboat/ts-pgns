@@ -672,22 +672,21 @@ export function generateFieldTypeLookupHeaderEntry(
     const fieldType = `"${fieldTypeValue.FieldType}"`
 
     // A lookup or bit lookup value names its enumeration in the definitions
-    // (LookupEnumeration / LookupBitEnumeration); use that, not a name
-    // derived from the display name (which gave WIND_MODE for Wind mode and
-    // missed lookups whose display name has no underscore).
-    if (
-      fieldTypeValue.FieldType === 'LOOKUP' &&
-      fieldTypeValue.LookupEnumeration
-    ) {
+    // (LookupEnumeration / LookupBitEnumeration); use that. Custom
+    // definitions without it keep the older guess from the display name
+    // (every BITLOOKUP, and a LOOKUP whose name has an underscore).
+    const guessed = fieldTypeValue.name.toUpperCase().replace(' ', '_')
+    const lookupName =
+      fieldTypeValue.FieldType === 'LOOKUP'
+        ? (fieldTypeValue.LookupEnumeration ??
+          (fieldTypeValue.name.includes('_') ? guessed : undefined))
+        : fieldTypeValue.FieldType === 'BITLOOKUP'
+          ? (fieldTypeValue.LookupBitEnumeration ?? guessed)
+          : undefined
+    if (lookupName !== undefined) {
+      const bit = fieldTypeValue.FieldType === 'BITLOOKUP'
       lines.push(
-        `LOOKUP_FIELDTYPE_LOOKUP(${fieldTypeEnumeration.Name}, ${fieldTypeValue.value}, "${fieldTypeValue.name}", "LOOKUP", ${fieldTypeValue.Bits || '8'}, PAIR, ${fieldTypeValue.LookupEnumeration})`
-      )
-    } else if (
-      fieldTypeValue.FieldType === 'BITLOOKUP' &&
-      fieldTypeValue.LookupBitEnumeration
-    ) {
-      lines.push(
-        `LOOKUP_FIELDTYPE_LOOKUP(${fieldTypeEnumeration.Name}, ${fieldTypeValue.value}, "${fieldTypeValue.name}", "BITLOOKUP", ${fieldTypeValue.Bits || '8'}, BIT, ${fieldTypeValue.LookupBitEnumeration})`
+        `LOOKUP_FIELDTYPE_LOOKUP(${fieldTypeEnumeration.Name}, ${fieldTypeValue.value}, "${fieldTypeValue.name}", "${fieldTypeValue.FieldType}", ${fieldTypeValue.Bits || '8'}, ${bit ? 'BIT' : 'PAIR'}, ${lookupName})`
       )
     } else {
       // Regular field type

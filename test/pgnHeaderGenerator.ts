@@ -396,6 +396,27 @@ describe('header generator', () => {
       )
     })
 
+    it('keeps the guessed lookup name for custom entries without a reference', () => {
+      const result = generateFieldTypeLookupHeaderEntry({
+        Name: 'CUSTOM_KV',
+        MaxValue: 255,
+        EnumFieldTypeValues: [
+          { name: 'Mode bits', value: 1, FieldType: 'BITLOOKUP', Bits: '8' },
+          { name: 'MY_LOOKUP', value: 2, FieldType: 'LOOKUP', Bits: '8' },
+          { name: 'Plain', value: 3, FieldType: 'LOOKUP', Bits: '8' }
+        ]
+      } as FieldTypeEnumeration)
+      expect(result).to.include(
+        'LOOKUP_FIELDTYPE_LOOKUP(CUSTOM_KV, 1, "Mode bits", "BITLOOKUP", 8, BIT, MODE_BITS)'
+      )
+      expect(result).to.include(
+        'LOOKUP_FIELDTYPE_LOOKUP(CUSTOM_KV, 2, "MY_LOOKUP", "LOOKUP", 8, PAIR, MY_LOOKUP)'
+      )
+      expect(result).to.include(
+        'LOOKUP_FIELDTYPE(CUSTOM_KV, 3, "Plain", "LOOKUP")'
+      )
+    })
+
     it('should handle custom field type enumeration', () => {
       const customFieldTypeEnum: FieldTypeEnumeration = {
         Name: 'TEST_FIELDTYPE_ENUM',

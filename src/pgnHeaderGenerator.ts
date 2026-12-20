@@ -675,7 +675,7 @@ export function generateFieldTypeLookupHeaderEntry(
     // (LookupEnumeration / LookupBitEnumeration); use that. Custom
     // definitions without it keep the older guess from the display name
     // (every BITLOOKUP, and a LOOKUP whose name has an underscore).
-    const guessed = fieldTypeValue.name.toUpperCase().replace(' ', '_')
+    const guessed = fieldTypeValue.name.toUpperCase().replace(/ /g, '_')
     const lookupName =
       fieldTypeValue.FieldType === 'LOOKUP'
         ? (fieldTypeValue.LookupEnumeration ??

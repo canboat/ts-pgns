@@ -401,13 +401,18 @@ describe('header generator', () => {
         Name: 'CUSTOM_KV',
         MaxValue: 255,
         EnumFieldTypeValues: [
-          { name: 'Mode bits', value: 1, FieldType: 'BITLOOKUP', Bits: '8' },
+          {
+            name: 'Mode bits set',
+            value: 1,
+            FieldType: 'BITLOOKUP',
+            Bits: '8'
+          },
           { name: 'MY_LOOKUP', value: 2, FieldType: 'LOOKUP', Bits: '8' },
           { name: 'Plain', value: 3, FieldType: 'LOOKUP', Bits: '8' }
         ]
       } as FieldTypeEnumeration)
       expect(result).to.include(
-        'LOOKUP_FIELDTYPE_LOOKUP(CUSTOM_KV, 1, "Mode bits", "BITLOOKUP", 8, BIT, MODE_BITS)'
+        'LOOKUP_FIELDTYPE_LOOKUP(CUSTOM_KV, 1, "Mode bits set", "BITLOOKUP", 8, BIT, MODE_BITS_SET)'
       )
       expect(result).to.include(
         'LOOKUP_FIELDTYPE_LOOKUP(CUSTOM_KV, 2, "MY_LOOKUP", "LOOKUP", 8, PAIR, MY_LOOKUP)'

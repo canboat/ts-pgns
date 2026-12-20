@@ -4546,6 +4546,24 @@ export const MarkTypeValues: {[key: string]: number} = {
 /**
  * @category Enumerations
  */
+export enum MercuryActiveTrimState {
+  ConfigurationMode = 'Configuration Mode',
+  Normal = 'Normal',
+  NotDetected = 'Not Detected',
+}
+
+/**
+ * @category Enumerations
+ */
+export const MercuryActiveTrimStateValues: {[key: string]: number} = {
+  [MercuryActiveTrimState.ConfigurationMode]: 0x0,
+  [MercuryActiveTrimState.Normal]: 0x1,
+  [MercuryActiveTrimState.NotDetected]: 0x2,
+}
+
+/**
+ * @category Enumerations
+ */
 export enum MercuryCommandOpcode {
   HornControl = 'Horn Control',
   MaintenanceResetCommand = 'Maintenance Reset Command',
@@ -6125,6 +6143,7 @@ export const NavStatusValues: {[key: string]: number} = {
 export enum OffOn {
   Off = 'Off',
   On = 'On',
+  Error = 'Error',
 }
 
 /**
@@ -6133,6 +6152,7 @@ export enum OffOn {
 export const OffOnValues: {[key: string]: number} = {
   [OffOn.Off]: 0x0,
   [OffOn.On]: 0x1,
+  [OffOn.Error]: 0x2,
 }
 
 /**
@@ -7434,9 +7454,9 @@ export const ShipTypeValues: {[key: string]: number} = {
  * @category Enumerations
  */
 export enum SimnetAlarmCommand {
-  Deactivate = 'Deactivate',
-  Activate = 'Activate',
   Acknowledge = 'Acknowledge',
+  Activate = 'Activate',
+  Deactivate = 'Deactivate',
   Silence = 'Silence',
   TackgybeConfirm = 'Tack/Gybe Confirm',
   AlarmHistory = 'Alarm History',
@@ -7448,9 +7468,9 @@ export enum SimnetAlarmCommand {
  * @category Enumerations
  */
 export const SimnetAlarmCommandValues: {[key: string]: number} = {
-  [SimnetAlarmCommand.Deactivate]: 0x38,
+  [SimnetAlarmCommand.Acknowledge]: 0x38,
   [SimnetAlarmCommand.Activate]: 0x39,
-  [SimnetAlarmCommand.Acknowledge]: 0x3a,
+  [SimnetAlarmCommand.Deactivate]: 0x3a,
   [SimnetAlarmCommand.Silence]: 0x44,
   [SimnetAlarmCommand.TackgybeConfirm]: 0x58,
   [SimnetAlarmCommand.AlarmHistory]: 0x68,
@@ -7837,6 +7857,36 @@ export const SimnetAlarmIdValues: {[key: string]: number} = {
 /**
  * @category Enumerations
  */
+export enum SimnetApBoatType {
+  Sail = 'Sail',
+}
+
+/**
+ * @category Enumerations
+ */
+export const SimnetApBoatTypeValues: {[key: string]: number} = {
+  [SimnetApBoatType.Sail]: 0x0,
+}
+
+/**
+ * @category Enumerations
+ */
+export enum SimnetApDriveEngage {
+  Clutch = 'Clutch',
+  Auto = 'Auto',
+}
+
+/**
+ * @category Enumerations
+ */
+export const SimnetApDriveEngageValues: {[key: string]: number} = {
+  [SimnetApDriveEngage.Clutch]: 0x0,
+  [SimnetApDriveEngage.Auto]: 0x1,
+}
+
+/**
+ * @category Enumerations
+ */
 export enum SimnetApEvents {
   FollownonFollow = 'Follow/Non Follow',
   Standby = 'Standby',
@@ -7888,6 +7938,22 @@ export const SimnetApEventsValues: {[key: string]: number} = {
   [SimnetApEvents.MobDeactivated]: 0x6c,
   [SimnetApEvents.PingPortEnd]: 0x70,
   [SimnetApEvents.PingStarboardEnd]: 0x71,
+}
+
+/**
+ * @category Enumerations
+ */
+export enum SimnetApInitRudder {
+  Actual = 'Actual',
+  Midships = 'Midships',
+}
+
+/**
+ * @category Enumerations
+ */
+export const SimnetApInitRudderValues: {[key: string]: number} = {
+  [SimnetApInitRudder.Actual]: 0x0,
+  [SimnetApInitRudder.Midships]: 0x1,
 }
 
 /**
@@ -9837,6 +9903,18 @@ export enum FusionSystemCapabilityBitfield {
 /**
  * @category Enumerations
  */
+export enum MercuryActiveTrimStatus {
+  Engaged = 'Engaged',
+  NoGps = 'No GPS',
+  Fault = 'Fault',
+  Override = 'Override',
+  TrimTooHigh = 'Trim Too High',
+  ProfileAdjustmentLocked = 'Profile Adjustment Locked',
+}
+
+/**
+ * @category Enumerations
+ */
 export enum MercuryEngineCapability {
   Beacon = 'Beacon',
   CruiseControl = 'Cruise Control',
@@ -9884,8 +9962,35 @@ export enum SimnetApModeBitfield {
   Standby = 'Standby',
   Heading = 'Heading',
   Nav = 'Nav',
+  AwaitingConfirmation = 'Awaiting confirmation',
   NoDrift = 'No Drift',
   Wind = 'Wind',
+}
+
+/**
+ * @category Enumerations
+ */
+export enum SimnetApWindMode {
+  Apparent = 'Apparent',
+  True = 'True',
+  Auto = 'Auto',
+}
+
+/**
+ * @category Enumerations
+ */
+export enum SimnetSailingProcessorFlags {
+  RaceTimerRunning = 'Race timer running',
+  Trip1Enabled = 'Trip 1 enabled',
+  Trip2Enabled = 'Trip 2 enabled',
+  ProcessorBit4 = 'Processor bit 4',
+  PortStartLinePositionFresh = 'Port start line position fresh',
+  StarboardStartLinePositionFresh = 'Starboard start line position fresh',
+  ProcessorBit7 = 'Processor bit 7',
+  LocalWaterSpeedDampingDisabled = 'Local water speed damping disabled',
+  ProcessorBit9 = 'Processor bit 9',
+  ProcessorBit10 = 'Processor bit 10',
+  ProcessorBit11 = 'Processor bit 11',
 }
 
 /**

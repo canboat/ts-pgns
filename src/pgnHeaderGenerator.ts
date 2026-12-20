@@ -671,21 +671,22 @@ export function generateFieldTypeLookupHeaderEntry(
   for (const fieldTypeValue of fieldTypeEnumeration.EnumFieldTypeValues) {
     const fieldType = `"${fieldTypeValue.FieldType}"`
 
-    // Check if this is a lookup type that needs special handling
-    if (
-      fieldTypeValue.FieldType === 'LOOKUP' &&
-      fieldTypeValue.name.includes('_')
-    ) {
-      // This might be a lookup reference - use LOOKUP_FIELDTYPE_LOOKUP
-      const lookupName = fieldTypeValue.name.toUpperCase().replace(' ', '_')
+    // A lookup or bit lookup value names its enumeration in the definitions
+    // (LookupEnumeration / LookupBitEnumeration); use that. Custom
+    // definitions without it keep the older guess from the display name
+    // (every BITLOOKUP, and a LOOKUP whose name has an underscore).
+    const guessed = fieldTypeValue.name.toUpperCase().replace(/ /g, '_')
+    const lookupName =
+      fieldTypeValue.FieldType === 'LOOKUP'
+        ? (fieldTypeValue.LookupEnumeration ??
+          (fieldTypeValue.name.includes('_') ? guessed : undefined))
+        : fieldTypeValue.FieldType === 'BITLOOKUP'
+          ? (fieldTypeValue.LookupBitEnumeration ?? guessed)
+          : undefined
+    if (lookupName !== undefined) {
+      const bit = fieldTypeValue.FieldType === 'BITLOOKUP'
       lines.push(
-        `LOOKUP_FIELDTYPE_LOOKUP(${fieldTypeEnumeration.Name}, ${fieldTypeValue.value}, "${fieldTypeValue.name}", "LOOKUP", ${fieldTypeValue.Bits || '8'}, PAIR, ${lookupName})`
-      )
-    } else if (fieldTypeValue.FieldType === 'BITLOOKUP') {
-      // This is a bit lookup reference - use LOOKUP_FIELDTYPE_LOOKUP
-      const lookupName = fieldTypeValue.name.toUpperCase().replace(' ', '_')
-      lines.push(
-        `LOOKUP_FIELDTYPE_LOOKUP(${fieldTypeEnumeration.Name}, ${fieldTypeValue.value}, "${fieldTypeValue.name}", "BITLOOKUP", ${fieldTypeValue.Bits || '8'}, BIT, ${lookupName})`
+        `LOOKUP_FIELDTYPE_LOOKUP(${fieldTypeEnumeration.Name}, ${fieldTypeValue.value}, "${fieldTypeValue.name}", "${fieldTypeValue.FieldType}", ${fieldTypeValue.Bits || '8'}, ${bit ? 'BIT' : 'PAIR'}, ${lookupName})`
       )
     } else {
       // Regular field type

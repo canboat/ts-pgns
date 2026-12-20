@@ -379,6 +379,23 @@ describe('header generator', () => {
       expect(result).to.include('LOOKUP_FIELDTYPE(')
     })
 
+    it('names the lookup a key-value entry refers to, as canboat does', () => {
+      const kv = getFieldTypeEnumerations().find(
+        (e) => e.Name === 'SIMNET_KEY_VALUE'
+      )!
+      const result = generateFieldTypeLookupHeaderEntry(kv)
+      // The same lines as canboat's generated lookup table.
+      expect(result).to.include(
+        'LOOKUP_FIELDTYPE_LOOKUP(SIMNET_KEY_VALUE, 2332, "Wind mode", "BITLOOKUP", 8, BIT, SIMNET_AP_WIND_MODE)'
+      )
+      expect(result).to.include(
+        'LOOKUP_FIELDTYPE_LOOKUP(SIMNET_KEY_VALUE, 2584, "Boat type", "LOOKUP", 8, PAIR, SIMNET_AP_BOAT_TYPE)'
+      )
+      expect(result).to.include(
+        'LOOKUP_FIELDTYPE_LOOKUP(SIMNET_KEY_VALUE, 32789, "Alert bits", "BITLOOKUP", 64, BIT, SIMNET_ALERT_BITFIELD)'
+      )
+    })
+
     it('should handle custom field type enumeration', () => {
       const customFieldTypeEnum: FieldTypeEnumeration = {
         Name: 'TEST_FIELDTYPE_ENUM',

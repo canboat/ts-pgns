@@ -671,21 +671,23 @@ export function generateFieldTypeLookupHeaderEntry(
   for (const fieldTypeValue of fieldTypeEnumeration.EnumFieldTypeValues) {
     const fieldType = `"${fieldTypeValue.FieldType}"`
 
-    // Check if this is a lookup type that needs special handling
+    // A lookup or bit lookup value names its enumeration in the definitions
+    // (LookupEnumeration / LookupBitEnumeration); use that, not a name
+    // derived from the display name (which gave WIND_MODE for Wind mode and
+    // missed lookups whose display name has no underscore).
     if (
       fieldTypeValue.FieldType === 'LOOKUP' &&
-      fieldTypeValue.name.includes('_')
+      fieldTypeValue.LookupEnumeration
     ) {
-      // This might be a lookup reference - use LOOKUP_FIELDTYPE_LOOKUP
-      const lookupName = fieldTypeValue.name.toUpperCase().replace(' ', '_')
       lines.push(
-        `LOOKUP_FIELDTYPE_LOOKUP(${fieldTypeEnumeration.Name}, ${fieldTypeValue.value}, "${fieldTypeValue.name}", "LOOKUP", ${fieldTypeValue.Bits || '8'}, PAIR, ${lookupName})`
+        `LOOKUP_FIELDTYPE_LOOKUP(${fieldTypeEnumeration.Name}, ${fieldTypeValue.value}, "${fieldTypeValue.name}", "LOOKUP", ${fieldTypeValue.Bits || '8'}, PAIR, ${fieldTypeValue.LookupEnumeration})`
       )
-    } else if (fieldTypeValue.FieldType === 'BITLOOKUP') {
-      // This is a bit lookup reference - use LOOKUP_FIELDTYPE_LOOKUP
-      const lookupName = fieldTypeValue.name.toUpperCase().replace(' ', '_')
+    } else if (
+      fieldTypeValue.FieldType === 'BITLOOKUP' &&
+      fieldTypeValue.LookupBitEnumeration
+    ) {
       lines.push(
-        `LOOKUP_FIELDTYPE_LOOKUP(${fieldTypeEnumeration.Name}, ${fieldTypeValue.value}, "${fieldTypeValue.name}", "BITLOOKUP", ${fieldTypeValue.Bits || '8'}, BIT, ${lookupName})`
+        `LOOKUP_FIELDTYPE_LOOKUP(${fieldTypeEnumeration.Name}, ${fieldTypeValue.value}, "${fieldTypeValue.name}", "BITLOOKUP", ${fieldTypeValue.Bits || '8'}, BIT, ${fieldTypeValue.LookupBitEnumeration})`
       )
     } else {
       // Regular field type

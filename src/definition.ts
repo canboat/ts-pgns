@@ -181,6 +181,11 @@ export type EnumFieldTypeValue = {
   Resolution?: number
   Unit?: string
   Bits: string
+  Signed?: boolean
+  /** The enumeration of a LOOKUP value */
+  LookupEnumeration?: string
+  /** The bit enumeration of a BITLOOKUP value */
+  LookupBitEnumeration?: string
 }
 
 /**

@@ -7176,7 +7176,7 @@ pgnIdToCreator['simnetDeviceModeRequest'] = (fields:any, dst:number) => new PGN_
  *
  * Description: Simnet: Sailing Processor Status
  *
- * Explanation: This PGN has been seen to be reported by a Sailing Processor.
+ * Explanation: Broadcast once a second by a B&G sailing processor (Triton Edge, Hercules, H5000, H3000, WTP3). Flags is a little-endian 32-bit word. Bit 0 is set while the race timer runs, bits 2 and 3 while trip 1 and trip 2 are enabled. A B&G Triton2 display reads bits 5 and 6 as "start line end position is fresh" (otherwise it shows the position as stale) and bit 8 as "do not damp water speed locally". Bits 4, 7, 9, 10 and 11 together tell which processor this is, by precedence: bit 9 = WTP3; else bit 11 = Hercules WTP if bit 7, Hercules if bit 4, otherwise Triton Edge; else bit 7 = H3000 - Hercules if bit 10, otherwise H5000 - Performance; else bit 4 = H5000 - Hercules; else bit 10 = H3000 - Hydra; otherwise H5000 - Hydra. Bit 1 and bits 12-31 are not used by the Triton2.
  *
  * Match: Manufacturer Code == Simrad<br>
  * Match: Industry Code == Marine Industry<br>
@@ -7197,7 +7197,7 @@ export interface PGN_65305_SimnetSailingProcessorStatusFields {
   industryCode?: enums.IndustryCode | number
   model?: enums.SimnetDeviceModel | number
   report: enums.SimnetDeviceReport | number
-  data?: N2K_Binary
+  data?: enums.SimnetSailingProcessorFlags[]
 }
 
 /**
@@ -7215,7 +7215,7 @@ export const PGN_65305_SimnetSailingProcessorStatusMatchFields = {
 export interface PGN_65305_SimnetSailingProcessorStatusCreateArgs {
   reserved?: number
   model?: enums.SimnetDeviceModel | number
-  data?: N2K_Binary
+  data?: enums.SimnetSailingProcessorFlags[]
 }
 
 /**
@@ -18102,14 +18102,14 @@ export interface PGN_127510Interface extends PGNInterface {
 export interface PGN_127510Fields {
   instance: N2K_Number
   batteryInstance: N2K_Number
-  chargerEnableDisable?: enums.OffOn | number
+  chargerEnableDisable?: enums.OffOnControl | number
   reserved?: number
   chargeCurrentLimit?: N2K_Number
   chargingAlgorithm?: enums.ChargingAlgorithm | number
   chargerMode?: enums.ChargerMode | number
   estimatedTemperature?: enums.DeviceTempState | number
-  equalizeOneTimeEnableDisable?: enums.OffOn | number
-  overChargeEnableDisable?: enums.OffOn | number
+  equalizeOneTimeEnableDisable?: enums.OffOnControl | number
+  overChargeEnableDisable?: enums.OffOnControl | number
   equalizeTime?: N2K_Duration
 }
 
@@ -18153,9 +18153,9 @@ export interface PGN_127511Fields {
   instance: N2K_Number
   acInstance: N2K_Number
   dcInstance: N2K_Number
-  inverterEnableDisable?: enums.OffOn | number
+  inverterEnableDisable?: enums.OffOnControl | number
   inverterMode?: enums.InverterMode | number
-  loadSenseEnableDisable?: enums.OffOn | number
+  loadSenseEnableDisable?: enums.OffOnControl | number
   loadSensePowerThreshold?: N2K_Number
   loadSenseInterval?: N2K_Duration
 }
@@ -35199,6 +35199,87 @@ pgnIdToCreator['mercuryEngineKeyValueData'] = (fields:any, dst:number) => new PG
 /**
  * PGN: 130825
  *
+ * Description: Mercury: Active Trim Status
+ *
+ * Explanation: Mercury command channel opcode 7: the Active Trim status report. Tried before the general Mercury
+command/response definition. Profiles run 0 to 4 and are shown to the user as 1 to 5; a higher profile
+trims more aggressively. The major profile is the average of the running profile, which can be changed
+underway.
+ *
+ * Match: Manufacturer Code == Mercury Marine<br>
+ * Match: Industry Code == Marine Industry<br>
+ * Match: Opcode == Active Trim Status<br>
+ *
+ * @category PGN_130825_MercuryActiveTrimStatus
+ */
+export interface PGN_130825_MercuryActiveTrimStatusInterface extends PGNInterface {
+  fields: PGN_130825_MercuryActiveTrimStatusFields
+}
+
+/**
+ * @category PGN_130825_MercuryActiveTrimStatus
+ */
+export interface PGN_130825_MercuryActiveTrimStatusFields {
+  manufacturerCode?: enums.ManufacturerCode | number
+  reserved?: number
+  industryCode?: enums.IndustryCode | number
+  opcode: enums.MercuryCommandOpcode | number
+  targetInstance?: N2K_Number
+  configurationMode?: enums.MercuryActiveTrimState | number
+  majorProfile?: N2K_Number
+  runningProfile?: N2K_Number
+  statusFlags?: enums.MercuryActiveTrimStatus[]
+}
+
+/**
+ * @category PGN_130825_MercuryActiveTrimStatus
+ */
+export const PGN_130825_MercuryActiveTrimStatusMatchFields = {
+  manufacturerCode: enums.ManufacturerCode.MercuryMarine,
+  industryCode: enums.IndustryCode.MarineIndustry,
+  opcode: enums.MercuryCommandOpcode.ActiveTrimStatus,
+}
+
+/**
+ * @category PGN_130825_MercuryActiveTrimStatus
+ */
+export interface PGN_130825_MercuryActiveTrimStatusCreateArgs {
+  reserved?: number
+  targetInstance?: N2K_Number
+  configurationMode?: enums.MercuryActiveTrimState | number
+  majorProfile?: N2K_Number
+  runningProfile?: N2K_Number
+  statusFlags?: enums.MercuryActiveTrimStatus[]
+}
+
+/**
+ * @category PGN_130825_MercuryActiveTrimStatus
+ */
+export class PGN_130825_MercuryActiveTrimStatus extends PGN implements PGN_130825_MercuryActiveTrimStatusInterface {
+  fields: PGN_130825_MercuryActiveTrimStatusFields
+
+  constructor(fields: PGN_130825_MercuryActiveTrimStatusCreateArgs, dst: number = 255) {
+    super({
+      pgn: 130825,
+      prio: 7,
+      dst
+    })
+    this.fields = { ...PGN_130825_MercuryActiveTrimStatusMatchFields, ...fields }
+  }
+
+  static isMatch(pgn:PGN) {
+    return isMatch(pgn, PGN_130825_MercuryActiveTrimStatusMatchFields)
+  }
+  getDefinition(): Definition {
+    return getPGNWithId('mercuryActiveTrimStatus')!
+  }
+}
+pgnIdToCreator['mercuryActiveTrimStatus'] = (fields:any, dst:number) => new PGN_130825_MercuryActiveTrimStatus(fields, dst)
+
+
+/**
+ * PGN: 130825
+ *
  * Description: Maretron: Data Instance Channel Correlation
  *
  * Match: Manufacturer Code == Maretron<br>
@@ -35456,7 +35537,7 @@ pgnIdToCreator['bepMarineProprietaryPgn130825'] = (fields:any, dst:number) => ne
  *
  * Description: Mercury: Cruise Control Data
  *
- * Explanation: Opcode 4 (Cruise Control) sub-message of Mercury PGN 130825: engine instance, a cruise engagement/mode byte (0 = disengaged, 5 = engaged), and the cruise RPM and speed setpoints (0xFFFF = not available). Some payload bytes are not yet identified.
+ * Explanation: Opcode 4 (Cruise Control) sub-message of Mercury PGN 130825: engine instance, a message type byte, the cruise RPM setpoint in 1 rpm steps and the cruise speed setpoint in 0.01 km/h steps (0xFFFF = not available). An RPM cruise command leaves the speed setpoint not available and a speed cruise command leaves the RPM setpoint not available. Some payload bytes are not yet identified.
  *
  * Match: Manufacturer Code == Mercury Marine<br>
  * Match: Industry Code == Marine Industry<br>
@@ -35475,7 +35556,7 @@ export interface PGN_130825_MercuryCruiseControlDataFields {
   manufacturerCode?: enums.ManufacturerCode | number
   reserved?: number
   industryCode?: enums.IndustryCode | number
-  opcode?: enums.MercuryCommandOpcode | number
+  opcode: enums.MercuryCommandOpcode | number
   engineInstance?: N2K_Number
   reserved6?: number
   cruiseState?: N2K_Number
@@ -35529,6 +35610,299 @@ export class PGN_130825_MercuryCruiseControlData extends PGN implements PGN_1308
   }
 }
 pgnIdToCreator['mercuryCruiseControlData'] = (fields:any, dst:number) => new PGN_130825_MercuryCruiseControlData(fields, dst)
+
+
+/**
+ * PGN: 130825
+ *
+ * Description: Mercury: Maintenance Reset Command
+ *
+ * Explanation: Mercury command channel opcode 1: resets a maintenance item of one engine.
+Tried before the general Mercury command/response definition.
+ *
+ * Match: Manufacturer Code == Mercury Marine<br>
+ * Match: Industry Code == Marine Industry<br>
+ * Match: Opcode == Maintenance Reset Command<br>
+ *
+ * @category PGN_130825_MercuryMaintenanceResetCommand
+ */
+export interface PGN_130825_MercuryMaintenanceResetCommandInterface extends PGNInterface {
+  fields: PGN_130825_MercuryMaintenanceResetCommandFields
+}
+
+/**
+ * @category PGN_130825_MercuryMaintenanceResetCommand
+ */
+export interface PGN_130825_MercuryMaintenanceResetCommandFields {
+  manufacturerCode?: enums.ManufacturerCode | number
+  reserved?: number
+  industryCode?: enums.IndustryCode | number
+  opcode: enums.MercuryCommandOpcode | number
+  engineInstance?: N2K_Number
+  item?: N2K_Number
+  value?: N2K_Number
+}
+
+/**
+ * @category PGN_130825_MercuryMaintenanceResetCommand
+ */
+export const PGN_130825_MercuryMaintenanceResetCommandMatchFields = {
+  manufacturerCode: enums.ManufacturerCode.MercuryMarine,
+  industryCode: enums.IndustryCode.MarineIndustry,
+  opcode: enums.MercuryCommandOpcode.MaintenanceResetCommand,
+}
+
+/**
+ * @category PGN_130825_MercuryMaintenanceResetCommand
+ */
+export interface PGN_130825_MercuryMaintenanceResetCommandCreateArgs {
+  reserved?: number
+  engineInstance?: N2K_Number
+  item?: N2K_Number
+  value?: N2K_Number
+}
+
+/**
+ * @category PGN_130825_MercuryMaintenanceResetCommand
+ */
+export class PGN_130825_MercuryMaintenanceResetCommand extends PGN implements PGN_130825_MercuryMaintenanceResetCommandInterface {
+  fields: PGN_130825_MercuryMaintenanceResetCommandFields
+
+  constructor(fields: PGN_130825_MercuryMaintenanceResetCommandCreateArgs, dst: number = 255) {
+    super({
+      pgn: 130825,
+      prio: 7,
+      dst
+    })
+    this.fields = { ...PGN_130825_MercuryMaintenanceResetCommandMatchFields, ...fields }
+  }
+
+  static isMatch(pgn:PGN) {
+    return isMatch(pgn, PGN_130825_MercuryMaintenanceResetCommandMatchFields)
+  }
+  getDefinition(): Definition {
+    return getPGNWithId('mercuryMaintenanceResetCommand')!
+  }
+}
+pgnIdToCreator['mercuryMaintenanceResetCommand'] = (fields:any, dst:number) => new PGN_130825_MercuryMaintenanceResetCommand(fields, dst)
+
+
+/**
+ * PGN: 130825
+ *
+ * Description: Mercury: Maintenance Reset Response
+ *
+ * Explanation: Mercury command channel opcode 2: the answer to a Maintenance Reset Command.
+Tried before the general Mercury command/response definition.
+ *
+ * Match: Manufacturer Code == Mercury Marine<br>
+ * Match: Industry Code == Marine Industry<br>
+ * Match: Opcode == Maintenance Reset Response<br>
+ *
+ * @category PGN_130825_MercuryMaintenanceResetResponse
+ */
+export interface PGN_130825_MercuryMaintenanceResetResponseInterface extends PGNInterface {
+  fields: PGN_130825_MercuryMaintenanceResetResponseFields
+}
+
+/**
+ * @category PGN_130825_MercuryMaintenanceResetResponse
+ */
+export interface PGN_130825_MercuryMaintenanceResetResponseFields {
+  manufacturerCode?: enums.ManufacturerCode | number
+  reserved?: number
+  industryCode?: enums.IndustryCode | number
+  opcode: enums.MercuryCommandOpcode | number
+  instance?: N2K_Number
+  item?: N2K_Number
+  ok?: N2K_Number
+}
+
+/**
+ * @category PGN_130825_MercuryMaintenanceResetResponse
+ */
+export const PGN_130825_MercuryMaintenanceResetResponseMatchFields = {
+  manufacturerCode: enums.ManufacturerCode.MercuryMarine,
+  industryCode: enums.IndustryCode.MarineIndustry,
+  opcode: enums.MercuryCommandOpcode.MaintenanceResetResponse,
+}
+
+/**
+ * @category PGN_130825_MercuryMaintenanceResetResponse
+ */
+export interface PGN_130825_MercuryMaintenanceResetResponseCreateArgs {
+  reserved?: number
+  instance?: N2K_Number
+  item?: N2K_Number
+  ok?: N2K_Number
+}
+
+/**
+ * @category PGN_130825_MercuryMaintenanceResetResponse
+ */
+export class PGN_130825_MercuryMaintenanceResetResponse extends PGN implements PGN_130825_MercuryMaintenanceResetResponseInterface {
+  fields: PGN_130825_MercuryMaintenanceResetResponseFields
+
+  constructor(fields: PGN_130825_MercuryMaintenanceResetResponseCreateArgs, dst: number = 255) {
+    super({
+      pgn: 130825,
+      prio: 7,
+      dst
+    })
+    this.fields = { ...PGN_130825_MercuryMaintenanceResetResponseMatchFields, ...fields }
+  }
+
+  static isMatch(pgn:PGN) {
+    return isMatch(pgn, PGN_130825_MercuryMaintenanceResetResponseMatchFields)
+  }
+  getDefinition(): Definition {
+    return getPGNWithId('mercuryMaintenanceResetResponse')!
+  }
+}
+pgnIdToCreator['mercuryMaintenanceResetResponse'] = (fields:any, dst:number) => new PGN_130825_MercuryMaintenanceResetResponse(fields, dst)
+
+
+/**
+ * PGN: 130825
+ *
+ * Description: Mercury: Oil Level Check Command
+ *
+ * Explanation: Mercury command channel opcode 12: asks for an oil level check of one engine.
+Tried before the general Mercury command/response definition.
+ *
+ * Match: Manufacturer Code == Mercury Marine<br>
+ * Match: Industry Code == Marine Industry<br>
+ * Match: Opcode == Oil Level Check Command<br>
+ *
+ * @category PGN_130825_MercuryOilLevelCheckCommand
+ */
+export interface PGN_130825_MercuryOilLevelCheckCommandInterface extends PGNInterface {
+  fields: PGN_130825_MercuryOilLevelCheckCommandFields
+}
+
+/**
+ * @category PGN_130825_MercuryOilLevelCheckCommand
+ */
+export interface PGN_130825_MercuryOilLevelCheckCommandFields {
+  manufacturerCode?: enums.ManufacturerCode | number
+  reserved?: number
+  industryCode?: enums.IndustryCode | number
+  opcode: enums.MercuryCommandOpcode | number
+  engineInstance?: N2K_Number
+}
+
+/**
+ * @category PGN_130825_MercuryOilLevelCheckCommand
+ */
+export const PGN_130825_MercuryOilLevelCheckCommandMatchFields = {
+  manufacturerCode: enums.ManufacturerCode.MercuryMarine,
+  industryCode: enums.IndustryCode.MarineIndustry,
+  opcode: enums.MercuryCommandOpcode.OilLevelCheckCommand,
+}
+
+/**
+ * @category PGN_130825_MercuryOilLevelCheckCommand
+ */
+export interface PGN_130825_MercuryOilLevelCheckCommandCreateArgs {
+  reserved?: number
+  engineInstance?: N2K_Number
+}
+
+/**
+ * @category PGN_130825_MercuryOilLevelCheckCommand
+ */
+export class PGN_130825_MercuryOilLevelCheckCommand extends PGN implements PGN_130825_MercuryOilLevelCheckCommandInterface {
+  fields: PGN_130825_MercuryOilLevelCheckCommandFields
+
+  constructor(fields: PGN_130825_MercuryOilLevelCheckCommandCreateArgs, dst: number = 255) {
+    super({
+      pgn: 130825,
+      prio: 7,
+      dst
+    })
+    this.fields = { ...PGN_130825_MercuryOilLevelCheckCommandMatchFields, ...fields }
+  }
+
+  static isMatch(pgn:PGN) {
+    return isMatch(pgn, PGN_130825_MercuryOilLevelCheckCommandMatchFields)
+  }
+  getDefinition(): Definition {
+    return getPGNWithId('mercuryOilLevelCheckCommand')!
+  }
+}
+pgnIdToCreator['mercuryOilLevelCheckCommand'] = (fields:any, dst:number) => new PGN_130825_MercuryOilLevelCheckCommand(fields, dst)
+
+
+/**
+ * PGN: 130825
+ *
+ * Description: Mercury: Oil Level Reset Response
+ *
+ * Explanation: Mercury command channel opcode 13. Tried before the general Mercury command/response definition.
+ *
+ * Match: Manufacturer Code == Mercury Marine<br>
+ * Match: Industry Code == Marine Industry<br>
+ * Match: Opcode == Oil Level Reset Response<br>
+ *
+ * @category PGN_130825_MercuryOilLevelResetResponse
+ */
+export interface PGN_130825_MercuryOilLevelResetResponseInterface extends PGNInterface {
+  fields: PGN_130825_MercuryOilLevelResetResponseFields
+}
+
+/**
+ * @category PGN_130825_MercuryOilLevelResetResponse
+ */
+export interface PGN_130825_MercuryOilLevelResetResponseFields {
+  manufacturerCode?: enums.ManufacturerCode | number
+  reserved?: number
+  industryCode?: enums.IndustryCode | number
+  opcode: enums.MercuryCommandOpcode | number
+  nonZeroInstance?: N2K_Number
+  data?: N2K_Binary
+}
+
+/**
+ * @category PGN_130825_MercuryOilLevelResetResponse
+ */
+export const PGN_130825_MercuryOilLevelResetResponseMatchFields = {
+  manufacturerCode: enums.ManufacturerCode.MercuryMarine,
+  industryCode: enums.IndustryCode.MarineIndustry,
+  opcode: enums.MercuryCommandOpcode.OilLevelResetResponse,
+}
+
+/**
+ * @category PGN_130825_MercuryOilLevelResetResponse
+ */
+export interface PGN_130825_MercuryOilLevelResetResponseCreateArgs {
+  reserved?: number
+  nonZeroInstance?: N2K_Number
+  data?: N2K_Binary
+}
+
+/**
+ * @category PGN_130825_MercuryOilLevelResetResponse
+ */
+export class PGN_130825_MercuryOilLevelResetResponse extends PGN implements PGN_130825_MercuryOilLevelResetResponseInterface {
+  fields: PGN_130825_MercuryOilLevelResetResponseFields
+
+  constructor(fields: PGN_130825_MercuryOilLevelResetResponseCreateArgs, dst: number = 255) {
+    super({
+      pgn: 130825,
+      prio: 7,
+      dst
+    })
+    this.fields = { ...PGN_130825_MercuryOilLevelResetResponseMatchFields, ...fields }
+  }
+
+  static isMatch(pgn:PGN) {
+    return isMatch(pgn, PGN_130825_MercuryOilLevelResetResponseMatchFields)
+  }
+  getDefinition(): Definition {
+    return getPGNWithId('mercuryOilLevelResetResponse')!
+  }
+}
+pgnIdToCreator['mercuryOilLevelResetResponse'] = (fields:any, dst:number) => new PGN_130825_MercuryOilLevelResetResponse(fields, dst)
 
 
 /**
@@ -40189,6 +40563,89 @@ pgnIdToCreator['simnetCommandApFollowUp'] = (fields:any, dst:number) => new PGN_
 /**
  * PGN: 130850
  *
+ * Description: Simnet: Command AP Non Follow Up
+ *
+ * Explanation: Non-follow-up (NFU) steering from a pilot keypad, in Standby: the rudder moves while the key is held. On a press the keypad sends this twice in a row, first with Direction 0xFF and then with the direction; on release it sends it once with 0xFF. Nothing is sent while the key is held. An autopilot addressed by it echoes each one on PGN 130851.
+ *
+ * Match: Manufacturer Code == Simrad<br>
+ * Match: Industry Code == Marine Industry<br>
+ * Match: Command Type == Follow Up<br>
+ * Match: Event == Non Follow Up mode<br>
+ *
+ * @category PGN_130850_SimnetCommandApNonFollowUp
+ */
+export interface PGN_130850_SimnetCommandApNonFollowUpInterface extends PGNInterface {
+  fields: PGN_130850_SimnetCommandApNonFollowUpFields
+}
+
+/**
+ * @category PGN_130850_SimnetCommandApNonFollowUp
+ */
+export interface PGN_130850_SimnetCommandApNonFollowUpFields {
+  manufacturerCode?: enums.ManufacturerCode | number
+  reserved?: number
+  industryCode?: enums.IndustryCode | number
+  address?: N2K_Address
+  reserved5?: number
+  networkGroup?: enums.SimnetNetworkGroup | number
+  commandType: enums.SimnetEventType | number
+  event?: enums.SimnetApEvents | number
+  spare9?: number
+  direction?: enums.SimnetDirection | number
+  reserved11?: number
+}
+
+/**
+ * @category PGN_130850_SimnetCommandApNonFollowUp
+ */
+export const PGN_130850_SimnetCommandApNonFollowUpMatchFields = {
+  manufacturerCode: enums.ManufacturerCode.Simrad,
+  industryCode: enums.IndustryCode.MarineIndustry,
+  commandType: enums.SimnetEventType.FollowUp,
+  event: enums.SimnetApEvents.NonFollowUpMode,
+}
+
+/**
+ * @category PGN_130850_SimnetCommandApNonFollowUp
+ */
+export interface PGN_130850_SimnetCommandApNonFollowUpCreateArgs {
+  reserved?: number
+  address?: N2K_Address
+  reserved5?: number
+  networkGroup?: enums.SimnetNetworkGroup | number
+  spare9?: number
+  direction?: enums.SimnetDirection | number
+  reserved11?: number
+}
+
+/**
+ * @category PGN_130850_SimnetCommandApNonFollowUp
+ */
+export class PGN_130850_SimnetCommandApNonFollowUp extends PGN implements PGN_130850_SimnetCommandApNonFollowUpInterface {
+  fields: PGN_130850_SimnetCommandApNonFollowUpFields
+
+  constructor(fields: PGN_130850_SimnetCommandApNonFollowUpCreateArgs, dst: number = 255) {
+    super({
+      pgn: 130850,
+      prio: 2,
+      dst
+    })
+    this.fields = { ...PGN_130850_SimnetCommandApNonFollowUpMatchFields, ...fields }
+  }
+
+  static isMatch(pgn:PGN) {
+    return isMatch(pgn, PGN_130850_SimnetCommandApNonFollowUpMatchFields)
+  }
+  getDefinition(): Definition {
+    return getPGNWithId('simnetCommandApNonFollowUp')!
+  }
+}
+pgnIdToCreator['simnetCommandApNonFollowUp'] = (fields:any, dst:number) => new PGN_130850_SimnetCommandApNonFollowUp(fields, dst)
+
+
+/**
+ * PGN: 130850
+ *
  * Description: Simnet: Command AP Change Course
  *
  * Match: Manufacturer Code == Simrad<br>
@@ -40689,6 +41146,89 @@ export class PGN_130851_SimnetApCommandReplyChangeCourse extends PGN implements 
   }
 }
 pgnIdToCreator['simnetApCommandReplyChangeCourse'] = (fields:any, dst:number) => new PGN_130851_SimnetApCommandReplyChangeCourse(fields, dst)
+
+
+/**
+ * PGN: 130851
+ *
+ * Description: Simnet: AP command Reply Non Follow Up
+ *
+ * Explanation: Reply emitted by the autopilot echoing a 130850 'Command AP Non Follow Up' that was addressed to it, 0.17 to 0.32 s later.
+ *
+ * Match: Manufacturer Code == Simrad<br>
+ * Match: Industry Code == Marine Industry<br>
+ * Match: Command Type == Follow Up<br>
+ * Match: Event == Non Follow Up mode<br>
+ *
+ * @category PGN_130851_SimnetApCommandReplyNonFollowUp
+ */
+export interface PGN_130851_SimnetApCommandReplyNonFollowUpInterface extends PGNInterface {
+  fields: PGN_130851_SimnetApCommandReplyNonFollowUpFields
+}
+
+/**
+ * @category PGN_130851_SimnetApCommandReplyNonFollowUp
+ */
+export interface PGN_130851_SimnetApCommandReplyNonFollowUpFields {
+  manufacturerCode?: enums.ManufacturerCode | number
+  reserved?: number
+  industryCode?: enums.IndustryCode | number
+  address?: N2K_Address
+  reserved5?: number
+  networkGroup?: enums.SimnetNetworkGroup | number
+  commandType: enums.SimnetEventType | number
+  event?: enums.SimnetApEvents | number
+  spare9?: number
+  direction?: enums.SimnetDirection | number
+  reserved11?: number
+}
+
+/**
+ * @category PGN_130851_SimnetApCommandReplyNonFollowUp
+ */
+export const PGN_130851_SimnetApCommandReplyNonFollowUpMatchFields = {
+  manufacturerCode: enums.ManufacturerCode.Simrad,
+  industryCode: enums.IndustryCode.MarineIndustry,
+  commandType: enums.SimnetEventType.FollowUp,
+  event: enums.SimnetApEvents.NonFollowUpMode,
+}
+
+/**
+ * @category PGN_130851_SimnetApCommandReplyNonFollowUp
+ */
+export interface PGN_130851_SimnetApCommandReplyNonFollowUpCreateArgs {
+  reserved?: number
+  address?: N2K_Address
+  reserved5?: number
+  networkGroup?: enums.SimnetNetworkGroup | number
+  spare9?: number
+  direction?: enums.SimnetDirection | number
+  reserved11?: number
+}
+
+/**
+ * @category PGN_130851_SimnetApCommandReplyNonFollowUp
+ */
+export class PGN_130851_SimnetApCommandReplyNonFollowUp extends PGN implements PGN_130851_SimnetApCommandReplyNonFollowUpInterface {
+  fields: PGN_130851_SimnetApCommandReplyNonFollowUpFields
+
+  constructor(fields: PGN_130851_SimnetApCommandReplyNonFollowUpCreateArgs, dst: number = 255) {
+    super({
+      pgn: 130851,
+      prio: 7,
+      dst
+    })
+    this.fields = { ...PGN_130851_SimnetApCommandReplyNonFollowUpMatchFields, ...fields }
+  }
+
+  static isMatch(pgn:PGN) {
+    return isMatch(pgn, PGN_130851_SimnetApCommandReplyNonFollowUpMatchFields)
+  }
+  getDefinition(): Definition {
+    return getPGNWithId('simnetApCommandReplyNonFollowUp')!
+  }
+}
+pgnIdToCreator['simnetApCommandReplyNonFollowUp'] = (fields:any, dst:number) => new PGN_130851_SimnetApCommandReplyNonFollowUp(fields, dst)
 
 
 /**
